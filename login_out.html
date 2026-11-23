@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Auth test</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="CSS/login_out.css">
+</head>
+<body>
+
+ <section id="auth-view">
+    <div class="auth-card">
+      <h1 class="brand">Vistaboard</h1>
+
+      <!-- Login box -->
+      <div id="login-box">
+        <h2>Login</h2>
+
+        <div class="entry">
+          <i class="bi bi-envelope"></i>
+          <input type="email" id="login-email" placeholder="Email" autocomplete="email">
+        </div>
+        <div class="entry">
+          <i class="bi bi-lock"></i>
+          <input type="password" id="login-password" placeholder="Password" autocomplete="current-password">
+        </div>
+
+        <p id="login-message" class="message" role="status" aria-live="polite"></p>
+        <button type="button" id="login-btn" class="main-btn">Login</button>
+        <p class="switch">New here? <button type="button" id="show-register" class="link-btn">Sign up</button></p>
+      </div>
+
+      <!-- Register box -->
+      <div id="register-box" class="hidden">
+        <h2>Sign Up</h2>
+
+        <div class="entry">
+          <i class="bi bi-person"></i>
+          <input type="text" id="register-name" placeholder="Name">
+        </div>
+        <div class="entry">
+          <i class="bi bi-at"></i>
+          <input type="email" id="register-email" placeholder="Email" autocomplete="email">
+        </div>
+        <div class="entry">
+          <i class="bi bi-lock"></i>
+          <input type="password" id="register-password" placeholder="Password" autocomplete="new-password">
+        </div>
+        <div class="entry">
+          <i class="bi bi-lock-fill"></i>
+          <input type="password" id="register-confirm" placeholder="Confirm Password" autocomplete="new-password">
+        </div>
+
+        <p class="hint">At least 8 characters with an uppercase letter, a lowercase letter, a number and a special character.</p>
+        <p id="register-message" class="message" role="status" aria-live="polite"></p>
+        <button type="button" id="register-btn" class="main-btn">Sign Up</button>
+        <p class="switch">Already a member? <button type="button" id="show-login" class="link-btn">Login</button></p>
+      </div>
+    </div>
+  </section>
+  
+  <div id="app-view" class="hidden">
+    <p>You are logged in.</p>
+    <button id="logout-btn" type="button">Log out</button>
+  </div>
+
+  <script type="module" src="js/auth.js"></script>
+</body>
+</html>
