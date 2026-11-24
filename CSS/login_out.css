@@ -1,4 +1,10 @@
 /* ---------- Auth section ---------- */
+
+@font-face {
+    font-family: "Modern-barbie";
+    src: url("../Fonts/Barbie Font Bundle/Other Versions/Bartex.ttf");
+}
+
 #auth-view {
   min-height: 100vh;
   display: flex;
@@ -19,6 +25,7 @@
 .brand {
   margin: 0 0 16px;
   color: #FF99CB;
+  font-family: "Modern-barbie";
 }
 
 .auth-card h2 {
@@ -106,4 +113,32 @@
 /* Keep this LAST so it beats other display rules */
 .hidden {
   display: none !important;
+}
+
+.brand img {
+  display: block;
+  height: 64px;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+/* Eye button inside the password box */
+.toggle-password {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: none;
+  color: #B39DDB;
+  cursor: pointer;
+}
+
+.entry .toggle-password i {
+  position: static;
+  transform: none;
+}
+
+#register-password {
+  padding-right: 44px;
 }

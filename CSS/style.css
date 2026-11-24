@@ -1,7 +1,38 @@
-/* ---------- Base ---------- */
+
 body {
   margin: 0;
   font-family: system-ui, sans-serif;
   color: #5B4B8A;
   background: #FFFAEE;
+}
+
+@font-face {
+    font-family: "Modern-barbie";
+    src: url("../Fonts/Barbie Font Bundle/Opentype OTF/Modern_Dolly.otf");
+}
+
+@font-face {
+    font-family: "Caveat";
+    src: url("../Fonts/caveat-latin-600-normal.woff2");
+    font-weight: 600;
+}
+
+/* Title row: logo plus page name */
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.page-title img {
+  height: 44px;
+  width: auto;
+}
+
+.page-title h2 {
+  margin: 0;
+  font-family: "Modern-barbie", cursive;
+  font-weight: normal;
+  color: #5B4B8A;
 }

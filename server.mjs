@@ -11,13 +11,13 @@ const PORT = 8080;
 // Password rule: 8+ characters with upper, lower, number and special character
 const STRONG_PASSWORD = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
 
-// ---------- Database ----------
+// Database
 const client = new MongoClient(process.env.MONGO_URL);
 await client.connect();
 const db = client.db('vistaboard');
 const users = db.collection('users');
 
-// ---------- Helpers ----------
+// Helpers
 // True if the value is text that is not empty
 const isFilledText = (value) => typeof value === 'string' && value.trim() !== '';
 
@@ -75,7 +75,7 @@ app.post(`${API}/users`, async (req, res) => {
   res.status(201).json({ message: 'Account created.' });
 });
 
-// Search users by name, e.g. GET /users?q=tom
+// Search users by name
 app.get(`${API}/users`, async (req, res) => {
   const query = String(req.query.q ?? '').trim();
   if (!query) {
@@ -90,7 +90,7 @@ app.get(`${API}/users`, async (req, res) => {
   res.json({ users: results });
 });
 
-// ---------- Login ----------
+//  Login
 // Check login status
 app.get(`${API}/login`, (req, res) => {
   if (req.session.userId) {
@@ -126,7 +126,7 @@ app.delete(`${API}/login`, (req, res) => {
   });
 });
 
-// ---------- Errors (always reply in JSON) ----------
+// Errors (always reply in JSON) 
 app.use((error, req, res, next) => {
   console.error(error);
   res.status(500).json({ message: 'Server error.' });

@@ -1,52 +1,216 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VistaBoard</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-    <link rel="stylesheet" href="CSS/nav.css">
-    <link rel="stylesheet" href="CSS/style.css">
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vistaboard</title>
+  <!-- Logo made with https://www.textstudio.com/logo/ -->
+  <link rel="icon" type="image/png" href="images/VS-logo.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/nav.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/login_out.css">
+  <link rel="stylesheet" href="css/profile.css">
 </head>
 <body>
-<!-- Left sidebar-->
-<aside id="sidebar">
-  <div id="logo">VS</div>
 
-  <nav id="side-nav">
-    <button class="side-btn" title="Home" aria-label="Home">
-        <i class="fa-solid fa-house"></i>
-    </button>
-    <button class="side-btn" title="Explore" aria-label="Explore">
-        <i class="fa-solid fa-compass"></i>
-    </button>
-    <button class="side-btn" title="Create" aria-label="Create">
-       <i class="fa-solid fa-plus"></i>
-    </button>
-    <button class="side-btn" title="Following" aria-label="Following">
-        <i class="fa-solid fa-users"></i>
-    </button>
-  </nav>
+  <!-- LOGIN / REGISTER-->
+  <section id="auth-view">
+    <div class="auth-card">
+      <h1 class="brand">
+        <img src="images/Vistaboard-logo.png" alt="Vistaboard">
+      </h1>
 
-  <button class="side-btn side-bottom" title="Log out" aria-label="Log out">
-    <i class="fa-solid fa-right-from-bracket"></i>
-</button>
-</aside>
+      <!-- Login box -->
+      <div id="login-box">
+        <h2>Login</h2>
 
-<!-- Top bar -->
-<header id="topbar">
-  <form id="search-form">
-    <i class="bi bi-search search-icon"></i>
-    <input id="search-input" type="search" placeholder="Search pictures" aria-label="Search">
-  </form>
-  <button id="upload-btn" title="Upload image">
-    <i class="bi bi-upload"></i> Upload</button>
-  <button id="profile-btn" title="Profile" aria-label="Profile">
-    <i class="fa-solid fa-user"></i>
-</button>
+        <div class="entry">
+          <i class="bi bi-envelope"></i>
+          <input type="email" id="login-email" placeholder="Email" autocomplete="email">
+        </div>
+        <div class="entry">
+          <i class="bi bi-lock"></i>
+          <input type="password" id="login-password" placeholder="Password" autocomplete="current-password">
+        </div>
 
+        <p id="login-message" class="message" role="status" aria-live="polite"></p>
+        <button type="button" id="login-btn" class="main-btn">Login</button>
+        <p class="switch">New here? <button type="button" id="show-register" class="link-btn">Sign up</button></p>
+      </div>
 
+      <!-- Register box -->
+      <div id="register-box" class="hidden">
+        <h2>Sign Up</h2>
 
+        <div class="entry">
+          <i class="bi bi-person"></i>
+          <input type="text" id="register-name" placeholder="Name">
+        </div>
+        <div class="entry">
+          <i class="bi bi-at"></i>
+          <input type="email" id="register-email" placeholder="Email" autocomplete="email">
+        </div>
+        <div class="entry">
+          <i class="bi bi-lock"></i>
+          <input type="password" id="register-password" placeholder="Password" autocomplete="new-password">
+          <button type="button" class="toggle-password" aria-label="Show password">
+            <i class="bi bi-eye"></i>
+          </button>
+        </div>
+        <div class="entry">
+          <i class="bi bi-lock-fill"></i>
+          <input type="password" id="register-confirm" placeholder="Confirm Password" autocomplete="new-password">
+        </div>
+
+        <p class="hint">At least 8 characters with an uppercase letter, a lowercase letter, a number and a special character.</p>
+        <p id="register-message" class="message" role="status" aria-live="polite"></p>
+        <button type="button" id="register-btn" class="main-btn">Sign Up</button>
+        <p class="switch">Already a member? <button type="button" id="show-login" class="link-btn">Login</button></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: THE APP (shown when logged in) -->
+  <div id="app-view" class="hidden">
+
+    <!-- Left sidebar -->
+    <aside id="sidebar">
+      <div id="logo">
+        <img src="images/VB-logo.png" alt="Vistaboard logo">
+      </div>
+
+      <nav id="side-nav">
+        <button class="side-btn active" data-view="feed-view" title="Home" aria-label="Home">
+          <i class="bi bi-house-door-fill"></i>
+        </button>
+        <button class="side-btn" data-view="search-view" title="Explore" aria-label="Explore">
+          <i class="bi bi-compass-fill"></i>
+        </button>
+        <button class="side-btn" data-view="create-view" title="Create" aria-label="Create">
+          <i class="bi bi-plus-lg"></i>
+        </button>
+        <button class="side-btn" data-view="following-view" title="Following" aria-label="Following">
+          <i class="bi bi-people-fill"></i>
+        </button>
+        <button class="side-btn" data-view="messages-view" title="Messages" aria-label="Messages">
+          <i class="bi bi-chat-dots-fill"></i>
+        </button>
+      </nav>
+
+      <button id="logout-btn" class="side-btn side-bottom" title="Log out" aria-label="Log out">
+        <i class="bi bi-box-arrow-right"></i>
+      </button>
+    </aside>
+
+    <!-- Top bar -->
+    <header id="topbar">
+      <div id="search-form">
+        <i class="bi bi-search search-icon"></i>
+        <input id="search-input" type="search" placeholder="Search pictures" aria-label="Search">
+      </div>
+      <button id="upload-btn" data-view="create-view" title="Upload image">
+        <i class="bi bi-upload"></i> Upload
+      </button>
+      <button id="profile-btn" data-view="profile-view" title="Profile" aria-label="Profile">
+        <i class="bi bi-person-circle"></i>
+      </button>
+    </header>
+
+    <!-- Main content: one section is shown at a time -->
+    <main id="content">
+
+      <section id="feed-view" class="view">
+        <div class="page-title">
+          <img src="images/Vistaboard-logo.png" alt="Vistaboard">
+        </div>
+        <p>Pins from people you follow will appear here.</p>
+      </section>
+
+      <section id="search-view" class="view hidden">
+        <h2>Explore</h2>
+        <p>Search results will appear here.</p>
+      </section>
+
+      <section id="create-view" class="view hidden">
+        <h2>Create a pin</h2>
+        <p>The post form will go here.</p>
+      </section>
+
+      <section id="following-view" class="view hidden">
+        <h2>Following</h2>
+        <p>People you follow will appear here.</p>
+      </section>
+
+      <section id="message-view" class="view hidden">
+        <h2>Messages</h2>
+        <p>People you follow will appear here.</p>
+      </section>
+
+      <section id="profile-view" class="view hidden">
+
+        <div class="page-title">
+          <img src="images/Vistaboard-logo.png" alt="Vistaboard">
+        </div>
+
+        <!-- photo, name and three number bubbles -->
+        <div class="me-banner">
+          <div class="me-photo-wrap">
+            <img id="profile-picture" class="me-photo" src="images/default-avatar.png" alt="Your profile picture">
+            <button type="button" id="camera-btn" class="camera-dot" title="Change photo" aria-label="Change profile picture">
+              <i class="bi bi-camera-fill"></i>
+            </button>
+          </div>
+
+          <div class="me-info">
+            <h2 id="profile-name" class="me-name">Your name</h2>
+            <p id="profile-bio" class="me-bio">Collecting pretty things</p>
+            <button type="button" id="profile-follow-btn" class="follow-pill hidden">Follow</button>
+          </div>
+
+          <div class="bubble-row">
+            <div class="bubble">
+              <span id="stat-followers" class="bubble-num">0</span>
+              <span class="bubble-label">Followers</span>
+            </div>
+            <div class="bubble">
+              <span id="stat-following" class="bubble-num">0</span>
+              <span class="bubble-label">Following</span>
+            </div>
+            <div class="bubble">
+              <span id="stat-pins" class="bubble-num">0</span>
+              <span class="bubble-label">Pins</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="pill-row">
+          <button type="button" class="pill-tab active" data-tab="pins-pane">Pins</button>
+          <button type="button" class="pill-tab" data-tab="boards-pane">Boards</button>
+          <button type="button" class="pill-tab" data-tab="following-pane">Following</button>
+        </div>
+
+        <div id="pins-pane" class="pane">
+          <div id="pins-grid" class="pin-wall"></div>
+          <p id="pins-note" class="soft-note">Nothing here yet. Tap Upload to share your first pin!</p>
+        </div>
+
+        <div id="boards-pane" class="pane hidden">
+          <div id="boards-grid" class="board-grid"></div>
+        </div>
+
+        <div id="following-pane" class="pane hidden">
+          <div id="following-list" class="friend-row"></div>
+        </div>
+
+      </section>
+
+    </main>
+
+  </div>
+
+  <script type="module" src="js/auth.js"></script>
+  <script type="module" src="js/profile.js"></script>
 </body>
 </html>
