@@ -373,3 +373,74 @@
 .edit-profile-form.hidden {
     display: none !important;
 }
+
+/* ---- Delete Account--------- */
+.delete-account-form {
+    max-width: 300px;
+    margin: 28px auto;
+    padding: 28px;
+    border: 3px solid #FFC6E7;
+    border-radius: 30px;
+    background: linear-gradient(145deg, #FFFAEE, #EDE7F6);
+    box-shadow: 6px 6px 0 #5B4B8A;;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* Hide the editing box */
+.edit-profile-form.hidden {
+    display: none;
+}
+
+/* Form heading */
+.delete-account-form h3 {
+    margin: 0 0 12px;
+    font-family: "Modern-Dolly";
+    font-size: 1.2rem;
+    font-weight: normal;
+    color: #5B4B8A;
+    text-align: center;
+}
+
+
+/* confirm delete button */
+.delete-account-form #confirm-delete-btn {
+    padding: 10px;
+    border: 2px solid #FFC6E7;
+    border-radius: 24px;
+    background: #FFFAEE;
+    color: #9575CD;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.delete-account-form #confirm-delete-btn:hover {
+    background: #49D5D0;
+    color: #FFFAEE;
+}
+/* cancel delete button */
+.delete-account-form #cancel-delete-btn {
+    padding: 10px;
+    border: 2px solid #49D5D0;
+    border-radius: 24px;
+    background: #FFFAEE;
+    color: #9575CD;
+    font-weight: 600;
+    cursor: pointer;
+}
+.delete-account-form #cancel-delete-btn:hover {
+    background: #FFC6E7;
+    color: #FFFAEE;
+}
+/* Success and error messages */
+#delete-account-message {
+    margin: 4px 0;
+    color: #5B4B8A;
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+.delete-account-form.hidden {
+    display: none !important;
+}

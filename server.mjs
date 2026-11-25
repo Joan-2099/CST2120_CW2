@@ -237,6 +237,23 @@ app.post(`${API}/upload`, requireLogin, async (req, res) => {
   });
 });
 
+// Delete my own account
+app.delete(`${API}/profile`, requireLogin, async (req, res) => {
+  const myId = req.session.userId;
+
+  // Remove the user
+  await users.deleteOne({ _id: new ObjectId(myId) });
+
+  // Take them out of other people's follower / following lists
+  await users.updateMany({}, { $pull: { followers: myId, following: myId } });
+
+  // End the session so they are logged out
+  req.session.destroy(() => {
+    res.clearCookie('connect.sid');
+    res.json({ message: 'Your account has been deleted.' });
+  });
+});
+
 // Log out
 app.delete(`${API}/login`, (req, res) => {
   req.session.destroy(() => {

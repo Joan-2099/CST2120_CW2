@@ -194,3 +194,47 @@ saveProfileBtn.addEventListener('click', async () => {
 
 // Load profile when the profile button is clicked
 document.getElementById('profile-btn').addEventListener('click', loadMyProfile);
+
+// DELETE ACCOUNT
+const deleteAccountForm = document.getElementById('delete-account-form');
+
+// Show the "are you sure" box
+document.getElementById('delete-account-btn').addEventListener('click', () => {
+    deleteAccountForm.classList.remove('hidden');
+
+});
+
+// "No" hides it again
+document.getElementById('cancel-delete-btn').addEventListener('click', () => {
+
+    deleteAccountForm.classList.add('hidden');
+
+});
+
+// "Yes, delete" removes the account
+document.getElementById('confirm-delete-btn').addEventListener('click', async () => {
+
+    const deleteMessage = document.getElementById('delete-account-message');
+
+    try {
+
+        const response = await fetch(`${API}/profile`, {
+            method: 'DELETE'
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message);
+        }
+
+        // The session is gone, so reloading shows the login page again
+        location.reload();
+
+    }
+    catch (error) {
+        deleteMessage.textContent = error.message;
+    }
+
+});
+
