@@ -165,8 +165,14 @@
           <div class="me-info">
             <h2 id="profile-name" class="me-name">Your name</h2>
             <p id="profile-bio" class="me-bio">Collecting pretty things</p>
-            <button type="button" id="profile-follow-btn" class="follow-pill hidden">Follow</button>
-          </div>
+            <button type="button" id="edit-profile-btn" class="follow-pill">
+                <i class="bi bi-pencil-fill"></i> Edit Profile
+            </button>
+
+            <button type="button" id="profile-follow-btn" class="follow-pill hidden">
+                Follow
+            </button>
+        </div>
 
           <div class="bubble-row">
             <div class="bubble">
@@ -183,6 +189,33 @@
             </div>
           </div>
         </div>
+
+        <!-- Edit Profile -->
+        <div id="edit-profile-form" class="edit-profile-form hidden">
+
+            <h3>Edit Profile</h3>
+
+            <label for="edit-username">Username</label>
+            <input type="text" id="edit-username" maxlength="30" required>
+
+            <label for="edit-bio">Bio</label>
+            <textarea id="edit-bio" maxlength="160"></textarea>
+
+            <label for="edit-picture">Profile Picture</label>
+            <input type="file" id="edit-picture" accept="image/png, image/jpeg, image/webp">
+
+            <p id="edit-profile-message" class="message" role="status"></p>
+
+            <button type="button" id="save-profile-btn" class="main-btn">
+                Save Changes
+            </button>
+
+            <button type="button" id="cancel-edit-btn" class="link-btn">
+                Cancel
+            </button>
+
+        </div>
+
 
         <!-- Tabs -->
         <div class="pill-row">

@@ -232,3 +232,144 @@
   color: #9575CD;
   text-align: center;
 }
+
+/*Edit profile*/
+
+
+/* ---------- Edit Profile ---------- */
+
+.edit-profile-form {
+    max-width: 520px;
+    margin: 28px auto;
+    padding: 28px;
+    border: 3px solid #FFC6E7;
+    border-radius: 30px;
+    background: linear-gradient(145deg, #FFFAEE, #EDE7F6);
+    box-shadow: 6px 6px 0 #FFC6E7;
+
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* Hide the editing box */
+.edit-profile-form.hidden {
+    display: none;
+}
+
+/* Form heading */
+.edit-profile-form h3 {
+    margin: 0 0 12px;
+    font-family: "Modern-barbie", cursive;
+    font-size: 2rem;
+    font-weight: normal;
+    color: #5B4B8A;
+    text-align: center;
+}
+
+/* Input labels */
+.edit-profile-form label {
+    margin-top: 6px;
+    color: #5B4B8A;
+    font-weight: 600;
+}
+
+/* Text inputs and bio */
+.edit-profile-form input[type="text"],
+.edit-profile-form textarea {
+    width: 100%;
+    padding: 12px 15px;
+    border: 2px solid #FFC6E7;
+    border-radius: 16px;
+    outline: none;
+    background: #FFFFFF;
+    color: #5B4B8A;
+    font-family: inherit;
+    font-size: 0.95rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.edit-profile-form textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+/* Input focus */
+.edit-profile-form input:focus,
+.edit-profile-form textarea:focus {
+    border-color: #49D5D0;
+    box-shadow: 0 0 0 3px #ACEDED;
+}
+
+/* Profile picture file input */
+.edit-profile-form input[type="file"] {
+    width: 100%;
+    padding: 12px;
+    border: 2px dashed #FF99CB;
+    border-radius: 16px;
+    background: #FFFFFF;
+    color: #9575CD;
+    cursor: pointer;
+}
+
+/* Choose file button */
+.edit-profile-form input[type="file"]::file-selector-button {
+    padding: 9px 15px;
+    margin-right: 12px;
+    border: none;
+    border-radius: 20px;
+    background: #FFC6E7;
+    color: #5B4B8A;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.edit-profile-form input[type="file"]::file-selector-button:hover {
+    background: #ACEDED;
+}
+
+/* Save Changes button */
+.edit-profile-form #save-profile-btn {
+    padding: 12px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 24px;
+    background: #FF99CB;
+    color: #5B4B8A;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.edit-profile-form #save-profile-btn:hover {
+    background: #49D5D0;
+    transform: translateY(-2px);
+}
+
+/* Cancel button */
+.edit-profile-form #cancel-edit-btn {
+    padding: 10px;
+    border: 2px solid #FFC6E7;
+    border-radius: 24px;
+    background: #FFFAEE;
+    color: #9575CD;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.edit-profile-form #cancel-edit-btn:hover {
+    background: #EDE7F6;
+}
+
+/* Success and error messages */
+#edit-profile-message {
+    margin: 4px 0;
+    color: #5B4B8A;
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+.edit-profile-form.hidden {
+    display: none !important;
+}

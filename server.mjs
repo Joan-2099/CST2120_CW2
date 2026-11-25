@@ -1,8 +1,10 @@
 import 'dotenv/config';
 import express from 'express';
 import session from 'express-session';
+import fileUpload from 'express-fileupload';
 import bodyParser from 'body-parser';
-import { MongoClient } from 'mongodb';
+import { MongoClient, ObjectId } from 'mongodb';
+import { v4 as uuidv4 } from 'uuid';
 
 const STUDENT_ID = 'M01081319';
 const API = `/${STUDENT_ID}`;
@@ -10,6 +12,13 @@ const PORT = 8080;
 
 // Password rule: 8+ characters with upper, lower, number and special character
 const STRONG_PASSWORD = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
+
+// The only picture types we accept, and the file ending we give each one
+const IMAGE_TYPES = {
+  'image/jpeg': '.jpg',
+  'image/png': '.png',
+  'image/webp': '.webp'
+};
 
 // Database
 const client = new MongoClient(process.env.MONGO_URL);
@@ -32,10 +41,34 @@ const requireLogin = (req, res, next) => {
   next();
 };
 
+// The details the profile page shows for one user
+const findProfile = async (userId) => {
+  const user = await users.findOne({ _id: new ObjectId(userId) });
+  if (!user) {
+    return null;
+  }
+
+  return {
+    name: user.name,
+    email: user.email,
+    bio: user.bio ?? '',
+    profilePicture: user.profilePicture || 'images/default-avatar.png',
+    followers: user.followers?.length || 0,
+    following: user.following?.length || 0,
+    pins: user.pins?.length || 0
+  };
+};
+
 // App setup
 const app = express();
 
 app.use(bodyParser.json());
+app.use(fileUpload({
+  createParentPath: true,
+  limits: { fileSize: 5 * 1024 * 1024 },
+  abortOnLimit: true,
+  responseOnLimit: '{"message":"That picture is too big (5 MB is the limit)."}'
+}));
 app.use(session({
   secret: process.env.SESSION_SECRET,
   resave: false,
@@ -43,7 +76,14 @@ app.use(session({
   cookie: { httpOnly: true, maxAge: 2 * 60 * 60 * 1000 }
 }));
 
-app.use(express.static('.'));
+// Front end files and uploaded pictures
+app.get('/', (req, res) => {
+  res.sendFile('index.html', { root: process.cwd() });
+});
+app.use('/css', express.static('css'));
+app.use('/js', express.static('js'));
+app.use('/images', express.static('images'));
+app.use(`${API}/uploads`, express.static('uploads'));
 
 
 // Users
@@ -70,6 +110,11 @@ app.post(`${API}/users`, async (req, res) => {
     name: name.trim(),
     email: email.trim().toLowerCase(),
     password: password,
+    bio: "Collecting pretty things",
+    profilePicture: "images/default-avatar.png",
+    followers: [],
+    following: [],
+    pins: [],
     createdAt: new Date()
   });
   res.status(201).json({ message: 'Account created.' });
@@ -116,6 +161,80 @@ app.post(`${API}/login`, async (req, res) => {
   req.session.userId = user._id.toString();
   req.session.name = user.name;
   res.json({ message: `Welcome back, ${user.name}!` });
+});
+
+// Get the logged-in user's profile
+app.get(`${API}/profile`, requireLogin, async (req, res) => {
+  const profile = await findProfile(req.session.userId);
+  if (!profile) {
+    return res.status(404).json({ message: 'User not found.' });
+  }
+  res.json(profile);
+});
+
+// Change my name, bio or profile picture (send only what should change)
+app.patch(`${API}/profile`, requireLogin, async (req, res) => {
+  const { name, bio, profilePicture } = req.body ?? {};
+  const myId = new ObjectId(req.session.userId);
+  const changes = {};
+
+  if (name !== undefined) {
+    if (!isFilledText(name) || name.trim().length > 30) {
+      return res.status(400).json({ message: 'Name must be 1 to 30 characters.' });
+    }
+    const taken = await users.findOne({ name: name.trim(), _id: { $ne: myId } });
+    if (taken) {
+      return res.status(409).json({ message: 'That name is already taken.' });
+    }
+    changes.name = name.trim();
+  }
+
+  if (bio !== undefined) {
+    if (typeof bio !== 'string' || bio.trim().length > 160) {
+      return res.status(400).json({ message: 'Bio can be 160 characters at most.' });
+    }
+    changes.bio = bio.trim();
+  }
+
+  if (profilePicture !== undefined) {
+    if (typeof profilePicture !== 'string' || !profilePicture.startsWith(`${API}/uploads/`)) {
+      return res.status(400).json({ message: 'Upload the picture first, then save it.' });
+    }
+    changes.profilePicture = profilePicture;
+  }
+
+  if (Object.keys(changes).length > 0) {
+    await users.updateOne({ _id: myId }, { $set: changes });
+  }
+
+  // Keep the session name in step if the name changed
+  if (changes.name) {
+    req.session.name = changes.name;
+  }
+  res.json(await findProfile(req.session.userId));
+});
+
+// Save one picture in the uploads folder and send back its path
+app.post(`${API}/upload`, requireLogin, async (req, res) => {
+  const image = req.files?.image;
+
+  if (!image || Array.isArray(image)) {
+    return res.status(400).json({ message: 'Choose one picture to upload.' });
+  }
+
+  const extension = IMAGE_TYPES[image.mimetype];
+  if (!extension) {
+    return res.status(400).json({ message: 'Only JPG, PNG or WEBP pictures are allowed.' });
+  }
+
+  // A random name stops two uploads from overwriting each other
+  const fileName = `${uuidv4()}${extension}`;
+  await image.mv(`uploads/${fileName}`);
+
+  res.status(201).json({
+    message: 'Picture uploaded.',
+    imagePath: `${API}/uploads/${fileName}`
+  });
 });
 
 // Log out
