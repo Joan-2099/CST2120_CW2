@@ -444,3 +444,8 @@
 .delete-account-form.hidden {
     display: none !important;
 }
+
+/*posts*/
+.pin-card { margin-bottom: 16px; break-inside: avoid; }
+.pin-img { width: 100%; border-radius: 16px; display: block; }
+.pin-caption { margin: 6px 4px; }

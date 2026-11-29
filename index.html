@@ -134,7 +134,13 @@
 
       <section id="create-view" class="view hidden">
         <h2>Create a pin</h2>
-        <p>The post form will go here.</p>
+
+        <label for="post-picture">Picture</label>
+        <input type="file" id="post-picture" accept="image/png, image/jpeg, image/webp">
+        <label for="post-caption">Caption</label>
+        <textarea id="post-caption" maxlength="200"></textarea>
+        <p id="post-message" class="message" role="status"></p>
+        <button type="button" id="post-btn" class="main-btn">Share pin</button>
       </section>
 
       <section id="following-view" class="view hidden">
@@ -263,5 +269,6 @@
 
   <script type="module" src="js/auth.js"></script>
   <script type="module" src="js/profile.js"></script>
+    <script type="module" src="js/posts.js"></script>
 </body>
 </html>

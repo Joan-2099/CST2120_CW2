@@ -25,6 +25,7 @@ const client = new MongoClient(process.env.MONGO_URL);
 await client.connect();
 const db = client.db('vistaboard');
 const users = db.collection('users');
+const contents = db.collection('contents');
 
 // Helpers
 // True if the value is text that is not empty
@@ -55,7 +56,7 @@ const findProfile = async (userId) => {
     profilePicture: user.profilePicture || 'images/default-avatar.png',
     followers: user.followers?.length || 0,
     following: user.following?.length || 0,
-    pins: user.pins?.length || 0
+    pins:await contents.countDocuments({ authorId: new ObjectId(userId) })
   };
 };
 
@@ -236,13 +237,42 @@ app.post(`${API}/upload`, requireLogin, async (req, res) => {
     imagePath: `${API}/uploads/${fileName}`
   });
 });
+// Share a new post (upload the picture first, then send its path here)
+app.post(`${API}/contents`, requireLogin, async (req, res) => {
+  const { imagePath, caption } = req.body ?? {};
+
+  if (typeof imagePath !== 'string' || !imagePath.startsWith(`${API}/uploads/`)) {
+    return res.status(400).json({ message: 'Upload a picture first.' });
+  }
+  if (caption !== undefined && (typeof caption !== 'string' || caption.trim().length > 200)) {
+    return res.status(400).json({ message: 'Caption can be 200 characters at most.' });
+  }
+
+  const result = await contents.insertOne({
+    authorId: new ObjectId(req.session.userId),
+    imagePath: imagePath,
+    caption: (caption ?? '').trim(),
+    createdAt: new Date()
+  });
+  res.status(201).json({ message: 'Pin shared!', id: result.insertedId });
+});
+
+// Get my posts, newest first
+app.get(`${API}/contents`, requireLogin, async (req, res) => {
+  const posts = await contents
+    .find({ authorId: new ObjectId(req.session.userId) })
+    .sort({ createdAt: -1 })
+    .toArray();
+  res.json({ contents: posts });
+});
 
 // Delete my own account
 app.delete(`${API}/profile`, requireLogin, async (req, res) => {
   const myId = req.session.userId;
 
-  // Remove the user
+  // Remove the user and their posts
   await users.deleteOne({ _id: new ObjectId(myId) });
+  await contents.deleteMany({ authorId: new ObjectId(myId) });
 
   // Take them out of other people's follower / following lists
   await users.updateMany({}, { $pull: { followers: myId, following: myId } });
