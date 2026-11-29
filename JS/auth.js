@@ -78,7 +78,31 @@ const register = async () => {
   const password = document.getElementById('register-password').value;
   const confirm = document.getElementById('register-confirm').value;
 
-  if (password !== confirm) {
+  if(password.length<8){
+    registerMessage.textContent = 'Password should be atleast 8 characters long.';
+    return;
+  }
+  if (!/[a-z]/.test(password)) {
+    registerMessage.textContent = 'Password needs a lowercase letter.';
+    return;
+  }
+  if (!/[A-Z]/.test(password)) {
+    registerMessage.textContent = 'Password needs an uppercase letter.';
+    return;
+  }
+  if (!/[0-9]/.test(password)) {
+    registerMessage.textContent = 'Password needs a number.';
+    return;
+  }
+  if (!/[^A-Za-z0-9]/.test(password)) {
+    registerMessage.textContent = 'Password needs a special character, like ! or #.';
+    return;
+  }
+  if(password !== confirm) {
+    registerMessage.textContent = 'Passwords do not match.';
+    return;
+  }
+  if(password !== confirm) {
     registerMessage.textContent = 'Passwords do not match.';
     return;
   }
