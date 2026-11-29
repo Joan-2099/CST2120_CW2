@@ -129,7 +129,8 @@
 
       <section id="search-view" class="view hidden">
         <h2>Explore</h2>
-        <p>Search results will appear here.</p>
+        <p id="search-message" class="message" role="status">Type a name in the search box and press Enter.</p>
+        <div id="search-results"></div>
       </section>
 
       <section id="create-view" class="view hidden">
@@ -181,6 +182,7 @@
             <button type="button" id="profile-follow-btn" class="follow-pill hidden">
                 Follow
             </button>
+            <p id="follow-message" class="message" role="status"></p>
         </div>
 
           <div class="bubble-row">
@@ -269,6 +271,7 @@
 
   <script type="module" src="js/auth.js"></script>
   <script type="module" src="js/profile.js"></script>
-    <script type="module" src="js/posts.js"></script>
+  <script type="module" src="js/posts.js"></script>
+    <script type="module" src="js/follow.js"></script>
 </body>
 </html>

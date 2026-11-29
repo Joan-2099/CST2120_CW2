@@ -8,7 +8,7 @@ const pinsNote = document.getElementById('pins-note');
 
 // SHOW MY POSTS ON THE PROFILE
 
-const showPosts = (posts) => {
+export const showPosts = (posts) => {
 
     pinsGrid.innerHTML = '';
     pinsNote.classList.toggle('hidden', posts.length > 0);

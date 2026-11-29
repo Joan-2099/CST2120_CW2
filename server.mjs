@@ -121,20 +121,6 @@ app.post(`${API}/users`, async (req, res) => {
   res.status(201).json({ message: 'Account created.' });
 });
 
-// Search users by name
-app.get(`${API}/users`, async (req, res) => {
-  const query = String(req.query.q ?? '').trim();
-  if (!query) {
-    return res.status(400).json({ message: 'Add a search term, e.g. ?q=tom' });
-  }
-
-  // Only send back the name, never the email or password
-  const results = await users
-    .find({ name: { $regex: escapeRegex(query), $options: 'i' } }, { projection: { name: 1 } })
-    .limit(20)
-    .toArray();
-  res.json({ users: results });
-});
 
 //  Login
 // Check login status
@@ -259,13 +245,18 @@ app.post(`${API}/contents`, requireLogin, async (req, res) => {
 
 // Get my posts, newest first
 app.get(`${API}/contents`, requireLogin, async (req, res) => {
+  const authorId = req.query.userId ?? req.session.userId;
+
+  if (typeof authorId !== 'string' || !ObjectId.isValid(authorId)) {
+    return res.status(400).json({ message: 'Invalid user id.' });
+  }
+
   const posts = await contents
-    .find({ authorId: new ObjectId(req.session.userId) })
+    .find({ authorId: new ObjectId(authorId) })
     .sort({ createdAt: -1 })
     .toArray();
   res.json({ contents: posts });
 });
-
 // Delete my own account
 app.delete(`${API}/profile`, requireLogin, async (req, res) => {
   const myId = req.session.userId;
@@ -281,6 +272,92 @@ app.delete(`${API}/profile`, requireLogin, async (req, res) => {
   req.session.destroy(() => {
     res.clearCookie('connect.sid');
     res.json({ message: 'Your account has been deleted.' });
+  });
+});
+
+// Search users by name
+app.get(`${API}/users`, async (req, res) => {
+  const query = String(req.query.q ?? '').trim();
+  if (!query) {
+    return res.status(400).json({ message: 'Add a search term, e.g. ?q=tom' });
+  }
+
+  // Only send back the name and picture
+  const results = await users
+    .find({ name: { $regex: escapeRegex(query), $options: 'i' } }, { projection: { name: 1, profilePicture: 1 } })
+    .limit(20)
+    .toArray();
+
+  // Add each person's 3 latest posts
+  for (const person of results) {
+    person.posts = await contents
+      .find({ authorId: person._id })
+      .sort({ createdAt: -1 })
+      .limit(3)
+      .toArray();
+  }
+
+  res.json({ users: results });
+});
+
+// Follow a user
+app.post(`${API}/follow`, requireLogin, async (req, res) => {
+  const { userId } = req.body ?? {};
+
+  if (typeof userId !== 'string' || !ObjectId.isValid(userId)) {
+    return res.status(400).json({ message: 'Choose a user to follow.' });
+  }
+  if (userId === req.session.userId) {
+    return res.status(400).json({ message: 'You cannot follow yourself.' });
+  }
+
+  const target = await users.findOne({ _id: new ObjectId(userId) });
+  if (!target) {
+    return res.status(404).json({ message: 'User not found.' });
+  }
+
+  // $addToSet adds the id only if it is not already in the list
+  await users.updateOne({ _id: target._id }, { $addToSet: { followers: req.session.userId } });
+  await users.updateOne({ _id: new ObjectId(req.session.userId) }, { $addToSet: { following: userId } });
+
+  res.json({ message: `You are now following ${target.name}.` });
+});
+
+// Unfollow a user
+app.delete(`${API}/follow`, requireLogin, async (req, res) => {
+  const { userId } = req.body ?? {};
+
+  if (typeof userId !== 'string' || !ObjectId.isValid(userId)) {
+    return res.status(400).json({ message: 'Choose a user to unfollow.' });
+  }
+
+  await users.updateOne({ _id: new ObjectId(userId) }, { $pull: { followers: req.session.userId } });
+  await users.updateOne({ _id: new ObjectId(req.session.userId) }, { $pull: { following: userId } });
+
+  res.json({ message: 'You have unfollowed this user.' });
+});
+
+// Get any user's profile 
+app.get(`${API}/users/:id`, requireLogin, async (req, res) => {
+  if (!ObjectId.isValid(req.params.id)) {
+    return res.status(400).json({ message: 'Invalid user id.' });
+  }
+
+  const user = await users.findOne({ _id: new ObjectId(req.params.id) });
+  if (!user) {
+    return res.status(404).json({ message: 'User not found.' });
+  }
+
+  res.json({
+    id: user._id.toString(),
+    name: user.name,
+    bio: user.bio ?? '',
+    profilePicture: user.profilePicture || 'images/default-avatar.png',
+    followers: user.followers?.length || 0,
+    following: user.following?.length || 0,
+    pins: await contents.countDocuments({ authorId: user._id }),
+    isMe: user._id.toString() === req.session.userId,
+    isFollowing: (user.followers ?? []).includes(req.session.userId)
   });
 });
 
