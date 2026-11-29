@@ -1,0 +1,19 @@
+node_modules/
+
+# Secrets: your Atlas password and session secret
+.env
+
+# Mac files
+.DS_Store
+__MACOSX/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Test uploads (see below)
+uploads/*
+!uploads/.gitkeep
+
+# Editor files
+.vscode/
