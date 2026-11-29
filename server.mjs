@@ -10,7 +10,7 @@ const STUDENT_ID = 'M01081319';
 const API = `/${STUDENT_ID}`;
 const PORT = 8080;
 
-// Password rule: 8+ characters with upper, lower, number and special character
+// Password rules
 const STRONG_PASSWORD = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
 
 // The only picture types we accept, and the file ending we give each one
@@ -172,7 +172,7 @@ app.get(`${API}/profile`, requireLogin, async (req, res) => {
   res.json(profile);
 });
 
-// Change my name, bio or profile picture (send only what should change)
+// Change my profile info
 app.patch(`${API}/profile`, requireLogin, async (req, res) => {
   const { name, bio, profilePicture } = req.body ?? {};
   const myId = new ObjectId(req.session.userId);
