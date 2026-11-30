@@ -498,3 +498,35 @@
   object-fit: cover;
   border-radius: 14px;
 }
+
+/* Feed */
+.pin-img { cursor: pointer; }
+
+.feed-author {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 4px;
+  color: #5B4B8A;
+  font-weight: 600;
+}
+
+.feed-author img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* Follow button under the name */
+.pin-card .card-follow {
+  margin: 0 4px 8px;
+  padding: 6px 16px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.pin-card:hover .card-follow,
+.pin-card .card-follow:focus {
+  opacity: 1;
+}

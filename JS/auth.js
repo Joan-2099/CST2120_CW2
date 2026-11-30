@@ -1,3 +1,5 @@
+import { loadFeed } from './feed.js';
+
 //Vistaboard front end: login, register, logout and switching views
 const STUDENT_ID = 'M01081319';
 const BASE_PATH = `/${STUDENT_ID}`;
@@ -63,6 +65,7 @@ const checkLogin = async () => {
     if (data.loggedIn) {
       showApp();
       showView('feed-view');
+      loadFeed();
     } else {
       showAuth();
     }
@@ -133,6 +136,7 @@ const login = async () => {
       document.getElementById('login-password').value = '';
       showApp();
       showView('feed-view');
+      loadFeed();
     }
   } catch (error) {
     loginMessage.textContent = 'Could not reach the server.';

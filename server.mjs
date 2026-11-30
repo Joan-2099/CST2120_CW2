@@ -361,6 +361,68 @@ app.get(`${API}/users/:id`, requireLogin, async (req, res) => {
   });
 });
 
+// Home feed: posts from people I follow and my own (or everyone's if there are none)
+app.get(`${API}/feed`, requireLogin, async (req, res) => {
+  const me = await users.findOne({ _id: new ObjectId(req.session.userId) });
+
+  const authorIds = (me.following ?? []).map((id) => new ObjectId(id));
+  authorIds.push(me._id);
+
+  let posts = await contents
+    .find({ authorId: { $in: authorIds } })
+    .sort({ createdAt: -1 })
+    .limit(50)
+    .toArray();
+
+  // Nothing yet? Show everyone's latest posts instead
+  let everyone = false;
+  if (posts.length === 0) {
+    everyone = true;
+    posts = await contents.find({}).sort({ createdAt: -1 }).limit(50).toArray();
+  }
+
+  // Add the poster's name and picture to each post
+  for (const post of posts) {
+    const author = await users.findOne({ _id: post.authorId });
+        post.author = {
+      id: post.authorId.toString(),
+      name: author.name,
+      profilePicture: author.profilePicture || 'images/default-avatar.png',
+      isMe: author._id.toString() === req.session.userId,
+      isFollowing: (author.followers ?? []).includes(req.session.userId)
+    };
+  }
+
+  res.json({ posts: posts, everyone: everyone });
+});
+
+// One post with its poster
+app.get(`${API}/contents/:id`, requireLogin, async (req, res) => {
+  if (!ObjectId.isValid(req.params.id)) {
+    return res.status(400).json({ message: 'Invalid post id.' });
+  }
+
+  const post = await contents.findOne({ _id: new ObjectId(req.params.id) });
+  if (!post) {
+    return res.status(404).json({ message: 'Post not found.' });
+  }
+
+  const author = await users.findOne({ _id: post.authorId });
+
+  res.json({
+    id: post._id.toString(),
+    imagePath: post.imagePath,
+    caption: post.caption,
+    author: {
+      id: author._id.toString(),
+      name: author.name,
+      profilePicture: author.profilePicture || 'images/default-avatar.png'
+    },
+    isMe: author._id.toString() === req.session.userId,
+    isFollowing: (author.followers ?? []).includes(req.session.userId)
+  });
+});
+
 // Log out
 app.delete(`${API}/login`, (req, res) => {
   req.session.destroy(() => {

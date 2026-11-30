@@ -124,7 +124,22 @@
         <div class="page-title">
           <img src="images/Vistaboard-logo.png" alt="Vistaboard">
         </div>
-        <p>Pins from people you follow will appear here.</p>
+        <p id="feed-message" class="message" role="status"></p>
+        <div id="feed-grid" class="pin-wall"></div>
+      </section>
+
+      <section id="post-view" class="view hidden">
+        <button type="button" id="post-back-btn" class="link-btn">Back</button>
+        <img id="post-detail-image" class="post-detail-image" src="" alt="">
+
+        <div class="post-author">
+          <img id="post-author-picture" class="person-avatar" src="images/default-avatar.png" alt="">
+          <button type="button" id="post-author-name" class="link-btn"></button>
+          <button type="button" id="post-follow-btn" class="follow-pill hidden">Follow</button>
+        </div>
+
+        <p id="post-detail-caption"></p>
+        <p id="post-follow-message" class="message" role="status"></p>
       </section>
 
       <section id="search-view" class="view hidden">

@@ -57,7 +57,7 @@ document.getElementById('profile-btn').addEventListener('click', showOwnControls
 
 // OPEN SOMEONE'S PROFILE
 
-const openUserProfile = async (userId) => {
+export const openUserProfile = async (userId) => {
 
     try {
 
