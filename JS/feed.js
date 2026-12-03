@@ -14,7 +14,6 @@ let isFollowing = false;
 
 
 // SHOW ONE VIEW
-
 const showOnlyView = (viewId) => {
 
     document.querySelectorAll('.view').forEach((view) => {
@@ -29,7 +28,6 @@ const showOnlyView = (viewId) => {
 
 
 // OPEN ONE POST
-
 const openPost = async (id) => {
 
     try {
@@ -65,21 +63,17 @@ const openPost = async (id) => {
 
 };
 
-
-// SHOW THE FEED
-
-const showFeed = (posts, everyone) => {
+//show feed
+const showFeed = (posts) => {
 
     feedGrid.innerHTML = '';
 
     if (posts.length === 0) {
-        feedMessage.textContent = 'No pins yet. Upload one or follow someone!';
+        feedMessage.textContent = 'Your feed is empty. Search for people to follow!';
         return;
     }
 
-    feedMessage.textContent = everyone
-        ? 'You are not following anyone yet, so here are pins from everyone. Search for people to follow!'
-        : '';
+    feedMessage.textContent = '';
 
     posts.forEach((post) => {
 
@@ -150,9 +144,7 @@ const showFeed = (posts, everyone) => {
                 } catch (error) {
 
                     feedMessage.textContent = error.message;
-
                 }
-
             });
 
             card.append(follow);
@@ -176,13 +168,9 @@ export const loadFeed = async () => {
         if (!response.ok) {
             throw new Error(data.message);
         }
-
-        showFeed(data.posts, data.everyone);
-
+        showFeed(data.posts);
     } catch (error) {
-
         feedMessage.textContent = 'Could not load the feed: ' + error.message;
-
     }
 
 };

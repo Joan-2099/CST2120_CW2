@@ -10,7 +10,7 @@ const pinsNote = document.getElementById('pins-note');
 
 export const showPosts = (posts) => {
 
-    pinsGrid.innerHTML = '';
+    pinsGrid.innerHTML = '';//empties grid so posts don't pile up on repeat
     pinsNote.classList.toggle('hidden', posts.length > 0);
     document.getElementById('stat-pins').textContent = posts.length;
 
@@ -30,7 +30,6 @@ export const showPosts = (posts) => {
 
         card.append(image, caption);
         pinsGrid.append(card);
-
     });
 
 };
@@ -42,7 +41,7 @@ const loadMyPosts = async () => {
 
     try {
 
-        const response = await fetch(`${API}/contents`);
+        const response = await fetch(`${API}/contents`);//ask for post
         const data = await response.json();
 
         if (!response.ok) {
@@ -53,7 +52,7 @@ const loadMyPosts = async () => {
 
     } catch (error) {
 
-        console.error('Could not load posts:', error);
+        console.error('Could not load posts:', error);//catch server error and display it
 
     }
 
@@ -76,7 +75,7 @@ postBtn.addEventListener('click', async () => {
 
     try {
 
-        // Step 1: upload the picture and get its path back
+        // upload the picture and get its path back
         const formData = new FormData();
         formData.append('image', picture);
 
@@ -91,7 +90,7 @@ postBtn.addEventListener('click', async () => {
             throw new Error(uploadData.message);
         }
 
-        // Step 2: save the post as JSON
+        // save the post as JSON
         const response = await fetch(`${API}/contents`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -114,7 +113,6 @@ postBtn.addEventListener('click', async () => {
     catch (error) {
         postMessage.textContent = error.message;
     }
-
     postBtn.disabled = false;
 
 });

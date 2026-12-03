@@ -133,7 +133,7 @@ followBtn.addEventListener('click', async () => {
 });
 
 
-// SEARCH FOR PEOPLE (type a name and press Enter)
+// SEARCH FOR PEOPLE 
 
 const showSearchResults = (people) => {
 
@@ -185,6 +185,62 @@ const showSearchResults = (people) => {
 
 };
 
+// SHOW PINS THAT MATCH THE SEARCH
+
+const showContentResults = (posts) => {
+
+    const contentResults = document.getElementById('content-results');
+    contentResults.innerHTML = '';
+
+    posts.forEach((post) => {
+
+        const card = document.createElement('div');
+        card.className = 'pin-card';
+
+        const image = document.createElement('img');
+        image.className = 'pin-img';
+        image.src = post.imagePath;
+        image.alt = post.caption || 'Pin';
+
+        const caption = document.createElement('p');
+        caption.className = 'pin-caption';
+        caption.textContent = post.caption + ' (by ' + post.author.name + ')';
+
+        card.append(image, caption);
+        contentResults.append(card);
+
+    });
+
+};
+
+
+// EXPLORE: pins from everyone except me
+const loadExplore = async () => {
+
+    searchResults.innerHTML = '';
+    searchMessage.textContent = 'Pins from other people. Type a name or a word in the search box to search.';
+
+    try {
+
+        const response = await fetch(`${API}/contents?explore=true`);
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message);
+        }
+
+        showContentResults(data.contents);
+
+    } catch (error) {
+
+        searchMessage.textContent = error.message;
+
+    }
+
+};
+
+// Clicking the Explore button in the sidebar loads the pins
+document.querySelector('[data-view="search-view"]').addEventListener('click', loadExplore);
 searchInput.addEventListener('keydown', async (event) => {
 
     if (event.key !== 'Enter') {
@@ -209,6 +265,10 @@ searchInput.addEventListener('keydown', async (event) => {
         }
 
         showSearchResults(data.users);
+        // Also search the pins' captions
+        const contentsResponse = await fetch(`${API}/contents?q=${encodeURIComponent(query)}`);
+        const contentsData = await contentsResponse.json();
+        showContentResults(contentsData.contents);
 
     } catch (error) {
 

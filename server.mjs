@@ -42,6 +42,20 @@ const requireLogin = (req, res, next) => {
   next();
 };
 
+// Adds the poster's name and picture to each post
+const addAuthors = async (posts, myId) => {
+  for (const post of posts) {
+    const author = await users.findOne({ _id: post.authorId });
+    post.author = {
+      id: post.authorId.toString(),
+      name: author.name,
+      profilePicture: author.profilePicture || 'images/default-avatar.png',
+      isMe: author._id.toString() === myId,
+      isFollowing: (author.followers ?? []).includes(myId)
+    };
+  }
+};
+
 // The details the profile page shows for one user
 const findProfile = async (userId) => {
   const user = await users.findOne({ _id: new ObjectId(userId) });
@@ -56,7 +70,6 @@ const findProfile = async (userId) => {
     profilePicture: user.profilePicture || 'images/default-avatar.png',
     followers: user.followers?.length || 0,
     following: user.following?.length || 0,
-    pins:await contents.countDocuments({ authorId: new ObjectId(userId) })
   };
 };
 
@@ -115,7 +128,6 @@ app.post(`${API}/users`, async (req, res) => {
     profilePicture: "images/default-avatar.png",
     followers: [],
     following: [],
-    pins: [],
     createdAt: new Date()
   });
   res.status(201).json({ message: 'Account created.' });
@@ -223,7 +235,7 @@ app.post(`${API}/upload`, requireLogin, async (req, res) => {
     imagePath: `${API}/uploads/${fileName}`
   });
 });
-// Share a new post (upload the picture first, then send its path here)
+// Share a new post
 app.post(`${API}/contents`, requireLogin, async (req, res) => {
   const { imagePath, caption } = req.body ?? {};
 
@@ -243,20 +255,6 @@ app.post(`${API}/contents`, requireLogin, async (req, res) => {
   res.status(201).json({ message: 'Pin shared!', id: result.insertedId });
 });
 
-// Get my posts, newest first
-app.get(`${API}/contents`, requireLogin, async (req, res) => {
-  const authorId = req.query.userId ?? req.session.userId;
-
-  if (typeof authorId !== 'string' || !ObjectId.isValid(authorId)) {
-    return res.status(400).json({ message: 'Invalid user id.' });
-  }
-
-  const posts = await contents
-    .find({ authorId: new ObjectId(authorId) })
-    .sort({ createdAt: -1 })
-    .toArray();
-  res.json({ contents: posts });
-});
 // Delete my own account
 app.delete(`${API}/profile`, requireLogin, async (req, res) => {
   const myId = req.session.userId;
@@ -316,7 +314,7 @@ app.post(`${API}/follow`, requireLogin, async (req, res) => {
     return res.status(404).json({ message: 'User not found.' });
   }
 
-  // $addToSet adds the id only if it is not already in the list
+  // addToSet adds the id only if it is not already in the list
   await users.updateOne({ _id: target._id }, { $addToSet: { followers: req.session.userId } });
   await users.updateOne({ _id: new ObjectId(req.session.userId) }, { $addToSet: { following: userId } });
 
@@ -361,66 +359,47 @@ app.get(`${API}/users/:id`, requireLogin, async (req, res) => {
   });
 });
 
-// Home feed: posts from people I follow and my own (or everyone's if there are none)
+// only posts from people I follow
 app.get(`${API}/feed`, requireLogin, async (req, res) => {
   const me = await users.findOne({ _id: new ObjectId(req.session.userId) });
+  const followedIds = (me.following ?? []).map((id) => new ObjectId(id));
 
-  const authorIds = (me.following ?? []).map((id) => new ObjectId(id));
-  authorIds.push(me._id);
-
-  let posts = await contents
-    .find({ authorId: { $in: authorIds } })
+  const posts = await contents
+    .find({ authorId: { $in: followedIds } })
     .sort({ createdAt: -1 })
     .limit(50)
     .toArray();
 
-  // Nothing yet? Show everyone's latest posts instead
-  let everyone = false;
-  if (posts.length === 0) {
-    everyone = true;
-    posts = await contents.find({}).sort({ createdAt: -1 }).limit(50).toArray();
-  }
-
-  // Add the poster's name and picture to each post
-  for (const post of posts) {
-    const author = await users.findOne({ _id: post.authorId });
-        post.author = {
-      id: post.authorId.toString(),
-      name: author.name,
-      profilePicture: author.profilePicture || 'images/default-avatar.png',
-      isMe: author._id.toString() === req.session.userId,
-      isFollowing: (author.followers ?? []).includes(req.session.userId)
-    };
-  }
-
-  res.json({ posts: posts, everyone: everyone });
+  await addAuthors(posts, req.session.userId);
+  res.json({ posts: posts });
 });
 
-// One post with its poster
-app.get(`${API}/contents/:id`, requireLogin, async (req, res) => {
-  if (!ObjectId.isValid(req.params.id)) {
-    return res.status(400).json({ message: 'Invalid post id.' });
+
+// Search contents from any user, or get one user's posts
+app.get(`${API}/contents`, requireLogin, async (req, res) => {
+  const query = String(req.query.q ?? '').trim();
+  const filter = {};
+
+  if (query) {
+    filter.caption = { $regex: escapeRegex(query), $options: 'i' };
   }
 
-  const post = await contents.findOne({ _id: new ObjectId(req.params.id) });
-  if (!post) {
-    return res.status(404).json({ message: 'Post not found.' });
+  if (req.query.userId) {
+    if (!ObjectId.isValid(req.query.userId)) {
+      return res.status(400).json({ message: 'Invalid user id.' });
+    }
+    filter.authorId = new ObjectId(req.query.userId);
+  } else if (req.query.explore === 'true') {
+    // Explore pins from everyone except me
+    filter.authorId = { $ne: new ObjectId(req.session.userId) };
+  } else if (!query) {
+    // No search and no user chosen: my own posts
+    filter.authorId = new ObjectId(req.session.userId);
   }
 
-  const author = await users.findOne({ _id: post.authorId });
-
-  res.json({
-    id: post._id.toString(),
-    imagePath: post.imagePath,
-    caption: post.caption,
-    author: {
-      id: author._id.toString(),
-      name: author.name,
-      profilePicture: author.profilePicture || 'images/default-avatar.png'
-    },
-    isMe: author._id.toString() === req.session.userId,
-    isFollowing: (author.followers ?? []).includes(req.session.userId)
-  });
+  const posts = await contents.find(filter).sort({ createdAt: -1 }).limit(50).toArray();
+  await addAuthors(posts, req.session.userId);
+  res.json({ contents: posts });
 });
 
 // Log out

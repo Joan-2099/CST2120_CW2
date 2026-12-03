@@ -142,7 +142,7 @@ saveProfileBtn.addEventListener('click', async () => {
 
     try {
 
-        // Step 1: upload the picture (if one was chosen) and get its path back
+        // upload the picture, if one was chosen and get its path back
         if (picture) {
 
             const formData = new FormData();
@@ -162,7 +162,7 @@ saveProfileBtn.addEventListener('click', async () => {
             changes.profilePicture = uploadData.imagePath;
         }
 
-        // Step 2: save the name, bio and picture path
+        // save the name, bio and picture path
         const response = await fetch(`${API}/profile`, {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
@@ -198,20 +198,20 @@ document.getElementById('profile-btn').addEventListener('click', loadMyProfile);
 // DELETE ACCOUNT
 const deleteAccountForm = document.getElementById('delete-account-form');
 
-// Show the "are you sure" box
+// Show the "are you sure" 
 document.getElementById('delete-account-btn').addEventListener('click', () => {
     deleteAccountForm.classList.remove('hidden');
 
 });
 
-// "No" hides it again
+// hides it again
 document.getElementById('cancel-delete-btn').addEventListener('click', () => {
 
     deleteAccountForm.classList.add('hidden');
 
 });
 
-// "Yes, delete" removes the account
+//  remove the account
 document.getElementById('confirm-delete-btn').addEventListener('click', async () => {
 
     const deleteMessage = document.getElementById('delete-account-message');
